@@ -1,35 +1,39 @@
 # MATLAB PSO Optimizer
 
-A reusable and configurable **Particle Swarm Optimization (PSO)** module implemented in MATLAB for finding the minimum of user-defined mathematical functions.
+A reusable and configurable **Particle Swarm Optimization (PSO)** implementation in MATLAB for minimizing user-defined mathematical functions.
 
 ## Overview
 
-This project provides a modular implementation of the Particle Swarm Optimization algorithm that can be reused to solve numerical optimization problems.
+This project provides a modular implementation of the Particle Swarm Optimization algorithm that can be reused across different numerical optimization problems.
 
-Instead of implementing the PSO algorithm from scratch for every problem, users can define an objective function, specify the search-space boundaries, configure the optimization parameters, and pass them to the predefined `PSO()` function.
+Instead of implementing the PSO algorithm from scratch for every problem, users can define an objective function, specify the search-space boundaries, configure the optimization parameters, and pass them to a predefined `PSO()` function.
 
 The optimizer handles particle initialization, velocity and position updates, personal-best and global-best tracking, and convergence monitoring.
 
 ## Features
 
-- **Reusable PSO Function:** A standalone optimization function that can be applied to different objective functions.
-- **Custom Objective Functions:** Supports user-defined mathematical functions through MATLAB function handles.
-- **Configurable Search Space:** Specify the number of variables and their minimum and maximum bounds.
+- **Reusable PSO Function:** Apply the same optimization algorithm to different objective functions.
+- **Custom Objective Functions:** Accepts user-defined mathematical functions through MATLAB function handles.
+- **Configurable Search Space:** Specify the number of decision variables and their lower and upper bounds.
 - **Adjustable Parameters:** Configure swarm population size and maximum iterations.
 - **Best Solution Tracking:** Maintains personal-best and global-best solutions throughout optimization.
-- **Convergence Visualization:** Generates plots showing the best cost across iterations.
-- **Optimization History:** Option to display particle positions and iteration-wise best costs.
+- **Convergence Visualization:** Tracks the global-best objective function value across iterations.
+- **Optimization Results:** Returns the best solution, minimum cost, convergence history, and final particle population.
 
 ## Project Structure
 
 ```text
 MATLAB-PSO-Optimizer/
 │
-├── PSO.m       # Core Particle Swarm Optimization algorithm
-├── Sphere.m    # Sample objective function (Sphere function)
-├── pso_.m      # Example script demonstrating PSO usage
+├── PSO.m          # Core Particle Swarm Optimization algorithm
+├── Sphere.m       # Sample objective function
+├── example.m      # Example demonstrating optimizer usage
 │
-└── README.md   # Project documentation
+├── images/
+│   ├── convergence.png
+│   └── particle-position-norms.png
+│
+└── README.md      # Project documentation
 ```
 
 ## Getting Started
@@ -37,7 +41,7 @@ MATLAB-PSO-Optimizer/
 ### 1. Prerequisites
 
 - MATLAB
-- Statistics and Machine Learning Toolbox (for `unifrnd`)
+- Statistics and Machine Learning Toolbox (required for `unifrnd`)
 
 ### 2. Clone the Repository
 
@@ -45,7 +49,7 @@ MATLAB-PSO-Optimizer/
 git clone https://github.com/Shyamkumar-T/MATLAB-PSO-Optimizer.git
 ```
 
-Navigate to the project directory in MATLAB.
+Open the cloned directory in MATLAB.
 
 ### 3. Define the Optimization Problem
 
@@ -58,6 +62,13 @@ problem.nVar = 5;
 problem.VarMin = -10;
 problem.VarMax = 10;
 ```
+
+| Parameter | Description |
+|---|---|
+| `CostFunction` | Objective function to be minimized |
+| `nVar` | Number of decision variables |
+| `VarMin` | Lower search-space boundary |
+| `VarMax` | Upper search-space boundary |
 
 ### 4. Configure PSO Parameters
 
@@ -73,8 +84,8 @@ parameters.showIterInfo = true;
 |---|---|
 | `iterat` | Maximum number of iterations |
 | `nPop` | Number of particles in the swarm |
-| `pBestHistory` | Enables display of particle positions |
-| `showIterInfo` | Displays the best cost at each iteration |
+| `pBestHistory` | Enables iteration-wise display of particle positions |
+| `showIterInfo` | Enables iteration-wise display of the global-best cost |
 
 ### 5. Run the Optimizer
 
@@ -94,10 +105,14 @@ BestCosts = out.BestCosts;
 particle = out.pop;
 ```
 
-- `GlobalBest.Position` – Best solution found.
-- `GlobalBest.Cost` – Minimum objective function value found.
-- `BestCosts` – Best objective function value recorded at each iteration.
-- `pop` – Final particle population and their stored personal-best information.
+**Output Description**
+
+| Output | Description |
+|---|---|
+| `GlobalBest.Position` | Best solution found by the optimizer |
+| `GlobalBest.Cost` | Minimum objective function value found |
+| `BestCosts` | Global-best cost recorded at each iteration |
+| `pop` | Final particle population, including personal-best information |
 
 ## Example: Sphere Function
 
@@ -110,39 +125,60 @@ f(x)=\sum_{i=1}^{n}x_i^2
 The function has a global minimum at:
 
 \[
-x^*=[0,0,\ldots,0], \qquad f(x^*)=0
+x^*=[0,0,\ldots,0]
 \]
 
-By configuring the objective function as `Sphere(x)`, the PSO module searches for the minimum within the specified variable bounds.
+\[
+f(x^*)=0
+\]
 
-## Visualization
+For the example configuration, the optimizer searches across a five-dimensional space with each variable bounded between -10 and 10.
 
-The optimizer generates two plots:
+## Results & Visualization
 
-1. **Particle Best-Position Norms:** Displays the Euclidean norm of each particle's stored personal-best position.
-2. **Convergence Plot:** Tracks the best objective function value across iterations.
+The implementation generates two visualizations to inspect the optimization process.
 
-These visualizations help inspect the optimization process and convergence behaviour.
+### 1. Convergence Plot
+
+Tracks the global-best objective function value across iterations. The decreasing cost indicates the optimizer progressively discovers better solutions.
+
+![PSO Convergence Plot](images/convergence.png)
+
+### 2. Particle Position Norms
+
+Displays the Euclidean (L2) norm of the personal-best position of each particle in the final population.
+
+![Euclidean Position of Each Particle](images/particle-position-norms.png)
+
+These visualizations provide insight into the convergence behaviour and the final distribution of the swarm's personal-best positions.
 
 ## Customization
 
-To optimize a different mathematical function, create a MATLAB function file or function handle and update:
+The optimizer can be reused for different mathematical functions without modifying its core implementation.
+
+To optimize another function, define the objective function using a MATLAB function handle:
 
 ```matlab
 problem.CostFunction = @(x) YourFunction(x);
 ```
 
-Adjust `nVar`, `VarMin`, and `VarMax` according to the problem's dimensionality and search-space constraints.
+Update the following parameters according to the optimization problem:
 
-The core PSO implementation can then be reused without modifying its internal algorithm.
+- `nVar` – Number of decision variables.
+- `VarMin` – Lower search-space boundary.
+- `VarMax` – Upper search-space boundary.
+- `iterat` – Maximum number of iterations.
+- `nPop` – Swarm population size.
+
+The same `PSO()` function can then be used to solve the new optimization problem.
 
 ## Notes
 
 - This implementation is designed for numerical minimization problems.
-- PSO is a stochastic optimization algorithm; results can vary across runs.
+- PSO is a stochastic optimization algorithm, so results may vary across runs.
 - Finding the global optimum is not guaranteed for every objective function or parameter configuration.
-- The quality of the solution depends on the objective function, search-space boundaries, and PSO parameters.
+- Optimization performance depends on the objective function, search-space boundaries, and algorithm parameters.
 
 ## License
 
-This project is open for educational and experimental use. A formal license can be added to specify reuse and distribution permissions.
+No license has been specified yet. Please refer to the repository's license information before reusing or distributing this implementation.
