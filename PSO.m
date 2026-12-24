@@ -56,7 +56,7 @@ function out = PSO(problem,parameters)
             % Update Velocity (note .* for element-wise multiplication)
             particle(i).Velocity = (w * particle(i).Velocity) ...
                 + (c1 * rand(VarSize) .* (particle(i).Best.Position - particle(i).Position)) ...
-                + (c2 * rand(VarSize) .* (GlobalBest.Position - particle(i).Best.Position));
+                + (c2 * rand(VarSize) .* (GlobalBest.Position - particle(i).Position));
 
             %Handle lower and upper bound of Velocity
             particle(i).Velocity = min(particle(i).Velocity,MaxVelocity);
